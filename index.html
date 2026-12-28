@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#14473A">
+<meta property="og:title" content="Wrapped 2026">
+<meta property="og:description" content="Открой и посмотри">
+<title>Wrapped 2026</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💐</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bad+Script&family=Golos+Text:wght@400..900&family=Yeseva+One&display=swap">
+<style>html{background:#14473A}.lock{position:fixed;inset:0;display:grid;place-items:center;padding:32px;text-align:center;color:#FFF6E9;font:600 21px/1.4 'Golos Text',sans-serif}</style>
+</head>
+<body>
+<p class="lock" id="lock"></p>
+<noscript>Для просмотра нужен JavaScript.</noscript>
+<script>
+(async () => {
+  const lock = document.getElementById('lock'), k = (location.hash.match(/^#([0-9a-f]{32}|[2-9a-z]{20})(?![0-9a-z])/i) || [])[1];
+  if (!k) { lock.textContent = 'Открой сайт по полной ссылке из чата'; return; }
+  try {
+    const r = await fetch('data.bin', { cache: 'no-cache' }); if (!r.ok) throw Error(r.status);
+    const b = new Uint8Array(await r.arrayBuffer()), S = crypto.subtle; let raw;
+    if (k.length === 32) raw = Uint8Array.from(k.match(/../g), h => parseInt(h, 16));
+    else {
+      const m = await S.importKey('raw', new TextEncoder().encode(k.toLowerCase()), 'PBKDF2', false, ['deriveKey']);
+      const w = await S.deriveKey({ name: 'PBKDF2', hash: 'SHA-256', salt: b.slice(0, 16), iterations: 600000 }, m, { name: 'AES-GCM', length: 128 }, false, ['decrypt']);
+      raw = await S.decrypt({ name: 'AES-GCM', iv: b.slice(16, 28) }, w, b.slice(28, 60));
+    }
+    const key = await crypto.subtle.importKey('raw', raw, 'AES-GCM', false, ['decrypt']);
+    const d = JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b.slice(60, 72) }, key, b.slice(72))));
+    window.WK = k + '.'; window.AVA = {};
+    for (const n in d.ava) AVA[n] = URL.createObjectURL(new Blob([Uint8Array.from(atob(d.ava[n]), c => c.charCodeAt(0))], { type: 'image/jpeg' }));
+    document.title = d.title;
+    document.head.append(Object.assign(document.createElement('style'), { textContent: d.css }));
+    document.body.innerHTML = d.body;
+    for (const t of d.js) document.body.append(Object.assign(document.createElement('script'), { textContent: t }));
+  } catch (e) { console.error(e); if (lock.isConnected) lock.textContent = e.name === 'OperationError' ? 'Ссылка неполная или устарела. Попроси новую в чате' : 'Не загрузилось. Проверь интернет и обнови страницу'; }
+})();
+addEventListener('hashchange', () => { if (!window.WK) location.reload(); });
+</script>
+</body>
+</html>
